@@ -1453,7 +1453,7 @@ are so far apart that I can see through them, and shoot through them".
   plinth (and the procedural houses' foundation) has its top now.
 - **The ground under the plinth** was sampled at the four corners and the centre, and rose up to
   1.16 m above the plinth's top between them, burying the foot of the walls. `_footprint` samples
-  a grid about 0.5 m apart under the whole plinth; the ground is now at least 5 cm below its top
+  a grid about a metre apart under the whole plinth; the ground is now at least 5 cm below its top
   everywhere.
 - **The solid** was a box with a gable roof (eaves at two thirds of the height, ridge along the
   long side). The models' roofs, eaves and overhangs and the plinth's 12 cm rim stuck out of it.
