@@ -1441,3 +1441,30 @@ themselves, weakest points first.
     coverage-keeping mipmaps (coverage 0.29 at every level).
   - Built once per twig texture (about 0.3 s). The ghillie atlas's helpers moved to `cardtex.js`
     and take rectangles now.
+
+### The Tuscan houses hang together
+
+Reported after playing: "the houses don't hang together; where the bottom and the side meet they
+are so far apart that I can see through them, and shoot through them".
+
+- **The plinth had no top** (`addBox(..., { top: false })`). A house model is fitted to its bounding
+  box, roof overhang included, so its walls stand 0.3-0.5 m inside the plinth's edge. Looking down
+  at that ring you looked into the hollow plinth and through its far side to the ground. The
+  plinth (and the procedural houses' foundation) has its top now.
+- **The ground under the plinth** was sampled at the four corners and the centre, and rose up to
+  1.16 m above the plinth's top between them, burying the foot of the walls. `_footprint` samples
+  a grid about 0.5 m apart under the whole plinth; the ground is now at least 5 cm below its top
+  everywhere.
+- **The solid** was a box with a gable roof (eaves at two thirds of the height, ridge along the
+  long side). The models' roofs, eaves and overhangs and the plinth's 12 cm rim stuck out of it.
+  - Test: rays from 40 m at 8 angles over a 13×13 grid on each of the 24 houses. 258 of about
+    20 000 rays met something drawn that didn't stop the bullet: 226 at the roofs (the bullet went
+    1-5 m into the roof, or through it at the eaves) and 32 at the plinths' edge.
+  - Now each house's solid is a convex hull of the model (near and far copies) and its plinth.
+    There are 26 planes: 4 sides, the top, roof slopes along both axes (0.4, 0.8, 1.3), hips
+    toward the corners (0.6, 1.1) and the plinth's bottom. Each reaches as far as the farthest
+    vertex (`houseModelHull`, once per model, then scaled and lifted onto the plinth;
+    `hullSolid`).
+  - After: 0 rays pass through anything drawn. About 9% stop where nothing is drawn (under the
+    overhangs, which the convex hull fills), as the old box did.
+

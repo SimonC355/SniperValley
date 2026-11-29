@@ -30,6 +30,11 @@ Each version's section becomes the notes of its release on GitHub (see
   - **Your rifle against the sun.** Looking toward a low sun, it no longer glows like polished
     brass from end to end.
   - **The Ravine is realistic again**, like the other maps.
+- **The Tuscan houses hang together.** Where a house met the stone plinth under it you could see
+  down into the hollow plinth and through it: the plinth had no top, and the house's walls stand
+  inside its edge. It has its top now. The plinth is as high as the highest ground under the
+  house, so the hillside no longer buries the foot of a wall. Bullets stop at everything you see
+  of a house: before, they went through roof overhangs, eaves and the plinth's edge.
 - **Every sniper in a realistic ghillie suit.** On every map the snipers are now a sculpted soldier
   in a full ghillie suit, dressed for the map's forest:
   - **The suit.** Thousands of jute strands from the photo texture, with burlap strips and strings

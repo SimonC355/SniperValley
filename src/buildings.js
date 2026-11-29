@@ -54,6 +54,61 @@ export function houseSolid(cx, cz, angle, hx, hz, y0, eave, ridge) {
   return s;
 }
 
+// A 3D house model's solid: a convex shape around everything drawn (the model and its plinth),
+// planes [nx, ny, nz, w] in the house's local frame (see houseModelHull). The gable box of
+// houseSolid assumed eaves at two thirds of the height and a ridge along the long side; the
+// models' roofs, overhangs and plinth rims stuck out of it, and bullets went through what you
+// could see.
+export function hullSolid(cx, cz, angle, planes, y0) {
+  const side = (nx, nz) => planes.find((p) => p[0] === nx && p[1] === 0 && p[2] === nz)[3];
+  const hx = Math.max(side(1, 0), side(-1, 0)), hz = Math.max(side(0, 1), side(0, -1));
+  const s = solidFrame(cx, cz, angle, hx, hz);
+  s.label = 'house';
+  s.planes = planes;
+  s.hx = hx; s.hz = hz;
+  s.y0 = y0;
+  const roof = planes.filter((p) => p[1] > 1e-6);
+  const topLocal = (lx, lz) => {
+    let y = Infinity;
+    for (const [nx, ny, nz, w] of roof) y = Math.min(y, (w - nx * lx - nz * lz) / ny);
+    return y;
+  };
+  s.y1 = topLocal(0, 0);
+  s.topAt = (x, z) => {
+    const [lx, lz] = s.local(x, z);
+    if (Math.abs(lx) > hx || Math.abs(lz) > hz) return -Infinity;
+    return topLocal(lx, lz);
+  };
+  return s;
+}
+
+// The directions of a house model's hull: the four sides, the top, roof slopes along both axes
+// and hips toward the corners (the bottom is the plinth's, added per house).
+const HULL_DIRS = (() => {
+  const d = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0]];
+  for (const k of [0.4, 0.8, 1.3]) d.push([0, 1, k], [0, 1, -k], [k, 1, 0], [-k, 1, 0]);
+  for (const k of [0.6, 1.1]) for (const sx of [1, -1]) for (const sz of [1, -1]) d.push([sx * k, 1, sz * k]);
+  return d;
+})();
+
+// For a fitted model (long side along x, centred, base on y = 0): how far each hull direction
+// reaches over all its vertices (near and far copies).
+export function houseModelHull(parts) {
+  const w = HULL_DIRS.map(() => -Infinity);
+  for (const p of parts) {
+    const a = p.geo.attributes.position;
+    for (let i = 0; i < a.count; i++) {
+      const x = a.getX(i), y = a.getY(i), z = a.getZ(i);
+      for (let k = 0; k < HULL_DIRS.length; k++) {
+        const [nx, ny, nz] = HULL_DIRS[k];
+        const v = nx * x + ny * y + nz * z;
+        if (v > w[k]) w[k] = v;
+      }
+    }
+  }
+  return HULL_DIRS.map((n, k) => [n[0], n[1], n[2], w[k]]);
+}
+
 // ------------------------------------------------------------------------------- material
 
 const MASONRY_GLSL = /* glsl */`
@@ -300,7 +355,10 @@ export class Buildings {
     if (models) {
       // fit each model once to a 10 m long side (each house scales it to its own length)
       this.models = {};
-      for (const [name, M] of Object.entries(models)) this.models[name] = { ...M, ...fitParts(M.hi, 'l', 10, 0, M.lo) };
+      for (const [name, M] of Object.entries(models)) {
+        this.models[name] = { ...M, ...fitParts(M.hi, 'l', 10, 0, M.lo) };
+        this.models[name].hull = houseModelHull(M.lo ? [...M.hi, ...M.lo] : M.hi);
+      }
     }
     const B = new MasonryBuilder();
     const D = new DetailBuilder();
@@ -389,10 +447,12 @@ export class Buildings {
   // A 3D house (Higgsfield model) on a stone plinth that levels the slope.
   _modelHouse(B, cx, cz, ang, pick) {
     const { M, k, hx, hz, h } = pick;
-    const { lo, hi } = this._footprint(cx, cz, ang, hx, hz);
+    const { lo, hi } = this._footprint(cx, cz, ang, hx + 0.12, hz + 0.12);
     const base = hi + 0.05;
-    // plinth from below the lowest corner up to the house's floor
-    addBox(B, cx, cz, ang, hx + 0.12, hz + 0.12, lo - 0.8, () => base + 0.02, 4, [1, 1, 1], { top: false });
+    // plinth from below the lowest corner up to the house's floor. With its top: the model's walls
+    // stand inside its edge (the roof overhang makes the model wider than its walls), and without
+    // a lid you looked down into the hollow plinth and through it.
+    addBox(B, cx, cz, ang, hx + 0.12, hz + 0.12, lo - 0.8, () => base + 0.02, 4, [1, 1, 1]);
     const place = (parts) => {
       const g = new THREE.Group();
       for (const p of parts) {
@@ -414,7 +474,15 @@ export class Buildings {
     if (item.lo) item.lo.visible = false;
     this.houses3d.push(item);
     this.items.push(item);
-    this.solids.push(houseSolid(cx, cz, ang, hx, hz, lo - 0.8, base + h * 0.66, base + h));
+    // the solid: the model's hull (scaled, on the plinth) and the plinth itself
+    const px = hx + 0.12, pz = hz + 0.12, py0 = lo - 0.8, py1 = base + 0.02;
+    const planes = M.hull.map(([nx, ny, nz, w]) => {
+      let ww = k * w + ny * base;
+      for (const x of [-px, px]) for (const y of [py0, py1]) for (const z of [-pz, pz]) ww = Math.max(ww, nx * x + ny * y + nz * z);
+      return [nx, ny, nz, ww];
+    });
+    planes.push([0, -1, 0, -py0]);
+    this.solids.push(hullSolid(cx, cz, ang, planes, py0));
     this.terrain.reserve(cx, cz, Math.hypot(hx, hz) + 1.2);
   }
 
@@ -431,13 +499,20 @@ export class Buildings {
     }
   }
 
+  // The lowest and highest ground under a footprint, on a grid about a metre apart (the four
+  // corners and the centre missed the bumps between them: the ground rose up to a metre above
+  // a house's plinth and buried the foot of its walls).
   _footprint(cx, cz, ang, hx, hz) {
     const T = this.terrain;
     const c = Math.cos(ang), s = Math.sin(ang);
+    const nx = Math.max(2, Math.ceil(hx * 2)), nz = Math.max(2, Math.ceil(hz * 2));
     let lo = Infinity, hi = -Infinity;
-    for (const [lx, lz] of [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz], [0, 0]]) {
-      const h = T.heightAt(cx + lx * c - lz * s, cz + lx * s + lz * c);
-      lo = Math.min(lo, h); hi = Math.max(hi, h);
+    for (let i = 0; i <= nx; i++) {
+      for (let j = 0; j <= nz; j++) {
+        const lx = (i / nx - 0.5) * 2 * hx, lz = (j / nz - 0.5) * 2 * hz;
+        const h = T.heightAt(cx + lx * c - lz * s, cz + lx * s + lz * c);
+        lo = Math.min(lo, h); hi = Math.max(hi, h);
+      }
     }
     return { lo, hi };
   }
@@ -454,7 +529,7 @@ export class Buildings {
     const kind = plaster ? 2 : 1;
     const col = [rng.float(0.9, 1.08), rng.float(0.9, 1.04), rng.float(0.88, 1.0)];
     // foundation band on the downhill side, then the walls
-    addBox(B, cx, cz, ang, hx + 0.08, hz + 0.08, base, () => hi + 0.25, 4, col, { top: false });
+    addBox(B, cx, cz, ang, hx + 0.08, hz + 0.08, base, () => hi + 0.25, 4, col);
     addBox(B, cx, cz, ang, hx, hz, hi + 0.25, () => eave, kind, col, { top: false });
     // gable ends up to the ridge (triangles), and the roof with an overhang
     const c = Math.cos(ang), s = Math.sin(ang);
