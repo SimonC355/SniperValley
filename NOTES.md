@@ -1494,15 +1494,19 @@ can't be seen". Two causes, both fixed.
     outside the 27.5° half-height of the 55° viewmodel camera. The stock reached to within a
     few centimetres of the eye. Seen from straight behind, the cheek riser and butt pad stood
     between the eye and the hands.
-  - **Now:** the origin is at (0.18, -0.145, -0.62), yawed 0.28 rad toward the middle, pitched
-    -0.06 and rolled 0.08. On a 16:10 screen (screen coordinates, -1 to 1):
-    - the grip hand is at (0.45, -0.82) and the left hand at (0.12, -0.42);
-    - the butt pad is beyond the right edge;
-    - the muzzle is at (-0.05, -0.25), just below and left of the crosshair.
+  - **Now:** the origin is at (0.21, -0.165, -0.66), still pointing straight ahead (yaw 0.04,
+    pitch -0.02, no roll). Further right and down, the line from the eye to the grip passes
+    left of the stock instead of through it. On a 16:10 screen (screen coordinates, -1 to 1):
+    - the grip hand is at (0.43, -0.84) and the left hand at (0.24, -0.41);
+    - the butt pad is mostly beyond the right edge;
+    - the muzzle is at (0.14, -0.22), below and right of the crosshair.
+  - A first fix angled the rifle 0.28 rad in toward the middle, with a cant. After playing it:
+    "the rifle sits diagonally in front of the character, can it be straightened". The
+    straight pose above replaced it.
   - **5.3.0 sprint:** the rifle tipped 0.5 rad down and 0.5 rad sideways about its middle. That
     threw the grip, the arms and the stock off the screen.
   - **Now:** the sprint pose turns about the right hand (`grip`, in rifle space), which stays
-    where it was: canted 0.45 rad, yawed 0.25, pitched -0.1, and moved 2 cm down and left.
+    where it was: pitched -0.15 (muzzle down), yawed 0.08, rolled 0.06, and moved 3 cm down.
     Aiming blends the hip angles out, so the scope still lines up with the eye.
 - Checked at 16:10, 4:3 and 21:9 on Tuscany and Beech River: standing, walking, sprinting,
   halfway to the scope, the bolt cycle and a shot.

@@ -328,18 +328,18 @@ export class Viewmodel {
     this.ejected = true;
     this.vmCamera = vmCamera;
 
-    // where the rifle's origin sits in camera space. At the hip it is held further ahead (the rifle
-    // reaches 0.4 m behind its origin) and angled in toward the middle of the screen, so the stock
-    // runs out past the right edge instead of standing between the eye and the hands, and both
-    // hands and sleeves stay inside the 55 degree frame (5.3.0 held it 0.43 m ahead, straight
-    // on: the grip hand sat below the frame and the stock hid the rest)
-    this.hip = new THREE.Vector3(0.18, -0.145, -0.62);
-    this.hipRot = { pitch: -0.06, yaw: 0.28, roll: 0.08 };
+    // where the rifle's origin sits in camera space. At the hip it points straight ahead, a little
+    // further ahead of the eye than in 5.3.0 (the rifle reaches 0.4 m behind its origin) and a
+    // little further right and down, so the line from the eye to the grip passes left of the stock
+    // and both hands and sleeves stay inside the 55 degree frame (5.3.0 held it 0.43 m ahead: the
+    // grip hand sat below the frame and the stock hid the rest)
+    this.hip = new THREE.Vector3(0.21, -0.165, -0.66);
+    this.hipRot = { pitch: -0.02, yaw: 0.04, roll: 0 };
     this.ads = new THREE.Vector3(0, -0.088, -0.13);
-    // sprint carry: the rifle canted and swung across the body, muzzle down to the left, about the
-    // right hand, so the grip and both arms stay on screen (5.3.0 tipped it 0.5 rad down and to
-    // the side about its middle, which threw the grip, the arms and the stock out of the frame)
-    this.sprint = { pos: new THREE.Vector3(-0.02, -0.02, 0), pitch: -0.1, yaw: 0.25, roll: 0.45 };
+    // sprint carry: the rifle lowered, muzzle a little down and in, turning about the right hand
+    // so the grip and both arms stay on screen (5.3.0 tipped it 0.5 rad down and to the side
+    // about its middle, which threw the grip, the arms and the stock out of the frame)
+    this.sprint = { pos: new THREE.Vector3(-0.01, -0.03, 0.02), pitch: -0.15, yaw: 0.08, roll: 0.06 };
     this.grip = new THREE.Vector3(0, -0.1, 0.07); // the right hand, in rifle space
     this.sprintBlend = 0;
     this.kick = 0;

@@ -11,11 +11,12 @@ were never released on their own (0.4.0 and 5.0.0) follow in the notes of the ne
   all when running through grass. The rifle was drawn against the world's depth. Now it is
   always drawn on top.
 - **A new way to hold the rifle.**
-  - **At the hip** it sits a little further ahead and is angled in toward the middle of the
-    screen. Both hands, both sleeves and the whole rifle are in view. Before, your right hand
-    was below the edge of the screen and the stock stood between your eye and your hands.
-  - **Sprinting**, the rifle is tilted across your body, muzzle down and to the left. Before, it
-    tipped away so far that the grip, your arms and the stock left the screen.
+  - **At the hip** it still points straight ahead, a little further ahead of you and a little
+    further right and down. Both hands, both sleeves and the whole rifle are in view. Before,
+    your right hand was below the edge of the screen and the stock stood between your eye and
+    your hands.
+  - **Sprinting**, the rifle is lowered with the muzzle a little down. Before, it tipped away so
+    far that the grip, your arms and the stock left the screen.
 - **A near miss says so.** Every hit still kills. A bullet that cracks past you or lands close
   to you (your aim jolts and the picture drains of colour) shows **NEAR MISS** and how close it
   came, under the crosshair. An amber arrow on a ring around the crosshair points back toward the shot and turns
