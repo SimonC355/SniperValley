@@ -4,6 +4,19 @@ Each version's section becomes the notes of its release on GitHub (see
 `scripts/release-notes.mjs`); the text after the version is the release's name. Versions that
 were never released on their own (0.4.0 and 5.0.0) follow in the notes of the next release.
 
+## 5.3.1 – Arms and rifle in first person
+
+- **Your arms and the whole rifle show in first person again.** Grass, ground, water and tree
+  trunks within a few metres were drawn over your arms and the lower half of the rifle, most of
+  all when running through grass. The rifle was drawn against the world's depth. Now it is
+  always drawn on top.
+- **A new way to hold the rifle.**
+  - **At the hip** it sits a little further ahead and is angled in toward the middle of the
+    screen. Both hands, both sleeves and the whole rifle are in view. Before, your right hand
+    was below the edge of the screen and the stock stood between your eye and your hands.
+  - **Sprinting**, the rifle is tilted across your body, muzzle down and to the left. Before, it
+    tipped away so far that the grip, your arms and the stock left the screen.
+
 ## 5.3.0 – Photoreal maps and snipers
 
 - **Every map looks more like a photo.** All five maps got an overhaul, the weakest points first:
