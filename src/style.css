@@ -127,6 +127,10 @@ html, body {
 #hitmarker::before, #hitmarker::after { content: ''; position: absolute; left: 14px; top: -2px; width: 2px; height: 34px; background: #fff; border-radius: 2px; transform: rotate(45deg); clip-path: polygon(0 0, 100% 0, 100% 30%, 0 30%, 0 70%, 100% 70%, 100% 100%, 0 100%); }
 #hitmarker::after { transform: rotate(-45deg); }
 #hitmarker.kill::before, #hitmarker.kill::after { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+/* near miss: amber, not the red of damage; the arrow sits on a ring round the crosshair */
+#nearmiss { left: 50%; top: 50%; width: 0; height: 0; opacity: 0; }
+#nearmiss .nm-arrow { position: absolute; left: -15px; top: -12px; width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 24px solid rgba(255, 206, 110, 0.95); filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.9)); transform-origin: 50% 50%; }
+#nearmiss .nm-text { position: absolute; top: 52px; left: 0; transform: translateX(-50%); white-space: nowrap; color: #ffe2a6; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; padding: 4px 12px; border-radius: 999px; background: rgba(24, 18, 6, 0.6); border: 1px solid rgba(255, 206, 110, 0.45); }
 
 #killfeed { right: 22px; top: 18px; text-align: right; font-size: 15px; font-weight: 600; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 #killfeed div { padding: 4px 14px; border-radius: 999px; animation: fadein 0.2s; }

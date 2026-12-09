@@ -321,6 +321,7 @@ export const CONFIG = {
 
   hud: {
     aimedAtWarning: true,
+    nearMiss: true,        // "NEAR MISS" and an arrow toward the shot when a bullet cracks past or lands close
     teammateMarkers: true,
     killFeed: true,
   },

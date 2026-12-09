@@ -1509,3 +1509,28 @@ can't be seen". Two causes, both fixed.
   - Your own bullet trail starts at the muzzle as drawn (`ownTrailStart` projects the flash), so
     it follows the new pose.
 
+### Near misses say so (5.3.1)
+
+Reported after playing 5.3.0: "if you get hit but don't die, you can't see your health go down".
+
+- **Every bullet hit kills** (`Combat._hit`). Health only drops outside the zone and in the
+  river. What felt like a hit was a near miss. The v5.2 suppression (`feel.js`) works on a
+  bullet that passes within 6 m of your head or lands that close: it jolts the aim, drains the
+  colour and darkens and blurs the edges of the picture. Within 1.6 m your ears ring too.
+- Asked whether arm and leg hits should wound instead, the answer was to keep one hit, one kill
+  and make near misses clear.
+- **`Hud.nearMiss(dx, dz, metres)`**, called from `combat.onNearMiss` and `onNearImpact` in
+  `main.js`:
+  - Text under the crosshair: `NEAR MISS · 0.9 m`, the miss distance.
+  - An arrow on a ring of 86 px around the crosshair. It points back along the bullet for a
+    crack, and toward the shooter for a bullet that landed close. It turns with the view
+    (recomputed from the camera's yaw every frame).
+  - Amber, not the red used for damage. Shown for 1.8 s, fading over the last 0.5 s; gone when
+    you die.
+  - A bullet can crack past and then land close: the closer distance is kept.
+  - Off with `hud.nearMiss: false` in the config.
+- Test: an enemy placed 70 m away, 50° to the right of the view, fired 0.9 m over the player's
+  head. The HUD showed `NEAR MISS · 0.9 m` with the arrow at +0.87 rad. After turning 1.2 rad
+  to the right it showed -0.33 rad. A shot into the ground 3 m away showed `NEAR MISS · 3 m`.
+  Health stayed at 100.
+

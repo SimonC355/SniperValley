@@ -4,7 +4,7 @@ Each version's section becomes the notes of its release on GitHub (see
 `scripts/release-notes.mjs`); the text after the version is the release's name. Versions that
 were never released on their own (0.4.0 and 5.0.0) follow in the notes of the next release.
 
-## 5.3.1 – Arms and rifle in first person
+## 5.3.1 – Arms, rifle and near misses
 
 - **Your arms and the whole rifle show in first person again.** Grass, ground, water and tree
   trunks within a few metres were drawn over your arms and the lower half of the rifle, most of
@@ -16,6 +16,11 @@ were never released on their own (0.4.0 and 5.0.0) follow in the notes of the ne
     was below the edge of the screen and the stock stood between your eye and your hands.
   - **Sprinting**, the rifle is tilted across your body, muzzle down and to the left. Before, it
     tipped away so far that the grip, your arms and the stock left the screen.
+- **A near miss says so.** Every hit still kills. A bullet that cracks past you or lands close
+  to you (your aim jolts and the picture drains of colour) shows **NEAR MISS** and how close it
+  came, under the crosshair. An amber arrow on a ring around the crosshair points back toward the shot and turns
+  as you turn, for about two seconds. Before, a near miss felt like a hit, but your health
+  didn't drop.
 
 ## 5.3.0 – Photoreal maps and snipers
 
