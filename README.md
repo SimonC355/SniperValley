@@ -126,7 +126,8 @@ not people. To give testers a new
 version: raise `version` in `package.json` (for example 0.2.0 → 0.3.0) and merge. The
 version is shown on the start screen. If [`CHANGELOG.md`](CHANGELOG.md) has a section for the
 version (`## 0.3.1 – First game experience fixes`), the release takes its title from that line
-and lists the section in its notes.
+and lists the section in its notes, followed by the sections of any versions since the last
+release that were never released on their own.
 
 ### Maps
 

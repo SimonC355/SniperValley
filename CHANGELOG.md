@@ -1,9 +1,10 @@
 # Changelog
 
 Each version's section becomes the notes of its release on GitHub (see
-`scripts/release-notes.mjs`); the text after the version is the release's name.
+`scripts/release-notes.mjs`); the text after the version is the release's name. Versions that
+were never released on their own (0.4.0 and 5.0.0) follow in the notes of the next release.
 
-## Unreleased
+## 5.3.0 – Photoreal maps and snipers
 
 - **Every map looks more like a photo.** All five maps got an overhaul, the weakest points first:
   - **Mountains.** The rock walls around each map have gullies, ledges, crags and beds of stone,

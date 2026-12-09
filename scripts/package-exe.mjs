@@ -42,6 +42,9 @@ const [out] = await packager({
     /^\/node_modules\/@types(\/|$)/,
     new RegExp(`^/node_modules/steamworks\\.js/dist/(${otherSteam})(/|$)`),
     /^\/node_modules\/steamworks\.js\/dist\/.*\.lib$/,
+    // loose model files at the top of public/assets/ (raw downloads, 10-17 MB each) are not used
+    // by the game (its models are in public/models/ and public/assets/megascans/)
+    /^\/dist\/assets\/[^/]+\.glb$/i,
   ],
   win32metadata: {
     CompanyName: 'SniperValley',
