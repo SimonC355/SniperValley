@@ -25,7 +25,25 @@ jobs:
 
       - run: npm ci
 
+      # v5: CC0 photoscanned ground, rock and bark textures from Poly Haven go into the program
+      # (public/assets/, git-ignored). If the download fails, the game uses its procedural
+      # textures as before, so the build carries on.
+      - name: Photoscanned textures
+        continue-on-error: true
+        run: npm run assets
+
       - run: npm run exe
+
+      # the packed program must load Steam support (Steam itself isn't installed here)
+      - name: Steam support loads
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'steam-selftest.json'
+          $p = Start-Process -FilePath release/SniperValley-win32-x64/SniperValley.exe -ArgumentList "--steam-selftest=$out" -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'The program did not finish the Steam self-test' }
+          Get-Content $out
+          $r = Get-Content $out | ConvertFrom-Json
+          if (-not $r.loaded) { throw "Steam support did not load: $($r.error)" }
 
       - name: Zip the program
         shell: pwsh
