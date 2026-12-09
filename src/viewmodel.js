@@ -328,13 +328,12 @@ export class Viewmodel {
     this.ejected = true;
     this.vmCamera = vmCamera;
 
-    // where the rifle's origin sits in camera space. At the hip it points straight ahead, a little
-    // further ahead of the eye than in 5.3.0 (the rifle reaches 0.4 m behind its origin) and a
-    // little further right and down, so the line from the eye to the grip passes left of the stock
-    // and both hands and sleeves stay inside the 55 degree frame (5.3.0 held it 0.43 m ahead: the
-    // grip hand sat below the frame and the stock hid the rest)
-    this.hip = new THREE.Vector3(0.21, -0.165, -0.66);
-    this.hipRot = { pitch: -0.02, yaw: 0.04, roll: 0 };
+    // where the rifle's origin sits in camera space. At the hip the stock is in the shoulder,
+    // below and right of the eye (the rifle reaches 0.4 m behind its origin), so you look down on
+    // the top of the rifle, pointing straight ahead; muzzle a touch up and the top a touch toward
+    // the eye. The grip hand is below the frame, as it would be; the left hand and sleeve show
+    this.hip = new THREE.Vector3(0.155, -0.21, -0.46);
+    this.hipRot = { pitch: 0.04, yaw: 0, roll: 0.05 };
     this.ads = new THREE.Vector3(0, -0.088, -0.13);
     // sprint carry: the rifle lowered, muzzle a little down and in, turning about the right hand
     // so the grip and both arms stay on screen (5.3.0 tipped it 0.5 rad down and to the side
