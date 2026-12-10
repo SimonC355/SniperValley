@@ -198,8 +198,16 @@ class Game {
     this.combat.listener = this.player;
     // v5.2: suppression, breathing, heartbeat, rifle foley, the scope's eye box and mirage
     this.feel = new Feel(this);
-    this.combat.onNearMiss = (shooter, miss, pos, dir) => this.feel.nearMiss(miss, pos, dir);
-    this.combat.onNearImpact = (shooter, d) => this.feel.nearImpact(d);
+    // ... and the HUD says it was a miss, with an arrow back along the bullet (or toward the
+    // shooter, for one that landed close)
+    this.combat.onNearMiss = (shooter, miss, pos, dir) => {
+      this.feel.nearMiss(miss, pos, dir);
+      this.hud.nearMiss(-dir.x, -dir.z, miss);
+    };
+    this.combat.onNearImpact = (shooter, d) => {
+      this.feel.nearImpact(d);
+      if (shooter && shooter.pos) this.hud.nearMiss(shooter.pos.x - this.player.pos.x, shooter.pos.z - this.player.pos.z, d);
+    };
     this.combat.onKill = (shooter, victim, dist, part, point) => {
       this.scoreKill(shooter, victim);
       this.onKill(shooter, victim, dist, part, point);

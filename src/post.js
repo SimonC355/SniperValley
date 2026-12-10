@@ -537,6 +537,25 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
+// The rifle and arms go over the finished world picture with a depth buffer of their own. three's
+// RenderPass clears depth before it binds its target, so with clearDepth it cleared whichever
+// target the pass before it had left bound, and the rifle was depth-tested against the world's
+// depth (a different camera and depth range): grass, ground and water within a few metres were
+// drawn over the arms and the lower half of the rifle. This pass binds its target first.
+class ViewmodelPass extends RenderPass {
+  constructor(scene, camera) {
+    super(scene, camera);
+    this.clear = false;
+    this.clearDepth = false;
+  }
+
+  render(renderer, writeBuffer, readBuffer, deltaTime, maskActive) {
+    renderer.setRenderTarget(this.renderToScreen ? null : readBuffer);
+    renderer.clearDepth();
+    super.render(renderer, writeBuffer, readBuffer, deltaTime, maskActive);
+  }
+}
+
 export class PostFX {
   constructor(renderer, scene, camera, vmScene, vmCamera) {
     this.renderer = renderer;
@@ -562,9 +581,7 @@ export class PostFX {
     this.ae.enabled = !!AE && CONFIG.map.style !== 'stylized';
     this.composer.addPass(this.ae);
     if (vmScene) {
-      this.vmPass = new RenderPass(vmScene, vmCamera);
-      this.vmPass.clear = false;
-      this.vmPass.clearDepth = true;
+      this.vmPass = new ViewmodelPass(vmScene, vmCamera);
       this.composer.addPass(this.vmPass);
     }
     this.bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.65, 0.5, 4.5);

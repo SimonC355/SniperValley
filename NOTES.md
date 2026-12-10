@@ -1468,3 +1468,79 @@ are so far apart that I can see through them, and shoot through them".
   - After: 0 rays pass through anything drawn. About 9% stop where nothing is drawn (under the
     overhangs, which the convex hull fills), as the old box did.
 
+### First person: arms and rifle in view (5.3.1)
+
+Reported after playing 5.3.0 (a photo while running in Tuscany): "some of the arm and the rifle
+can't be seen". Two causes, both fixed.
+
+- **The world's depth hid the viewmodel** (`ViewmodelPass` in `post.js`).
+  - three's `RenderPass` clears depth before it binds its target. The viewmodel pass
+    (`clearDepth = true`) therefore cleared whichever target the pass before it had left bound,
+    and drew the rifle and arms into a target that still held the world's depth. That depth
+    comes from a different camera: near 0.12 m, far 2,600 m. The viewmodel camera's range is
+    0.01-10 m.
+  - Result: anything in the world within a few metres hid the parts of the rifle and arms behind
+    it on screen (grass, ground, water, a trunk). These are the low parts of the picture, so the
+    arms and the underside of the rifle went first.
+  - Which target was bound, and what depth it held, depended on the passes before it (AO, light
+    shafts, auto exposure).
+  - `ViewmodelPass` binds the read buffer, clears its depth, then draws.
+  - Test: the same Beech River frames with the old pass and the new one. With the old pass, the
+    ground and a trunk 1-2 m away covered most of the rifle and both arms. With the new pass,
+    all of it shows.
+- **The pose** (`Viewmodel.hip`, `hipRot`, `sprint`, `grip`).
+  - **5.3.0 hip pose:** the rifle's origin was 0.43 m ahead of the eye (0.17 right, 0.185
+    down), pointing straight ahead. The right hand on the grip was 38° below the view axis,
+    outside the 27.5° half-height of the 55° viewmodel camera. The stock reached to within a
+    few centimetres of the eye. Seen from straight behind, the cheek riser and butt pad stood
+    between the eye and the hands.
+  - **Now:** the stock is in the shoulder: origin at (0.155, -0.21, -0.46), pointing straight
+    ahead (yaw 0), muzzle up 0.04 and rolled 0.05 (the top toward the eye). You look down on
+    the top of the rifle: scope, rail, the left hand and sleeve on the fore-end. On a 16:10
+    screen (screen coordinates, -1 to 1):
+    - the left hand is at (0.24, -0.57);
+    - the grip hand is below the frame at (0.49, -1.49), as it would be with the stock in the
+      shoulder;
+    - the stock leaves the frame at the bottom right;
+    - the muzzle is at (0.14, -0.24), below and right of the crosshair.
+  - **Two tries came first.** Both were replaced after playing:
+    - Angled 0.28 rad in toward the middle, with a cant, so both hands showed: "the rifle sits
+      diagonally in front of the character, can it be straightened".
+    - Straight, but 0.66 m ahead and further right, so the eye saw past the stock to the grip:
+      "it's abnormal to see the underside of the rifle, it should be at the shoulder, closer to
+      the character".
+  - **5.3.0 sprint:** the rifle tipped 0.5 rad down and 0.5 rad sideways about its middle. That
+    threw the grip, the arms and the stock off the screen.
+  - **Now:** the sprint pose turns about the right hand (`grip`, in rifle space), which stays
+    where it was: pitched -0.15 (muzzle down), yawed 0.08, rolled 0.06, and moved 3 cm down.
+    Aiming blends the hip angles out, so the scope still lines up with the eye.
+- The shoulder pose was checked at 16:10 and 4:3 on Beech River and at 16:10 on Tuscany:
+  standing, walking, sprinting, halfway to the scope, the bolt cycle and a shot.
+  - Your own bullet trail starts at the muzzle as drawn (`ownTrailStart` projects the flash), so
+    it follows the new pose.
+
+### Near misses say so (5.3.1)
+
+Reported after playing 5.3.0: "if you get hit but don't die, you can't see your health go down".
+
+- **Every bullet hit kills** (`Combat._hit`). Health only drops outside the zone and in the
+  river. What felt like a hit was a near miss. The v5.2 suppression (`feel.js`) works on a
+  bullet that passes within 6 m of your head or lands that close: it jolts the aim, drains the
+  colour and darkens and blurs the edges of the picture. Within 1.6 m your ears ring too.
+- Asked whether arm and leg hits should wound instead, the answer was to keep one hit, one kill
+  and make near misses clear.
+- **`Hud.nearMiss(dx, dz, metres)`**, called from `combat.onNearMiss` and `onNearImpact` in
+  `main.js`:
+  - Text under the crosshair: `NEAR MISS · 0.9 m`, the miss distance.
+  - An arrow on a ring of 86 px around the crosshair. It points back along the bullet for a
+    crack, and toward the shooter for a bullet that landed close. It turns with the view
+    (recomputed from the camera's yaw every frame).
+  - Amber, not the red used for damage. Shown for 1.8 s, fading over the last 0.5 s; gone when
+    you die.
+  - A bullet can crack past and then land close: the closer distance is kept.
+  - Off with `hud.nearMiss: false` in the config.
+- Test: an enemy placed 70 m away, 50° to the right of the view, fired 0.9 m over the player's
+  head. The HUD showed `NEAR MISS · 0.9 m` with the arrow at +0.87 rad. After turning 1.2 rad
+  to the right it showed -0.33 rad. A shot into the ground 3 m away showed `NEAR MISS · 3 m`.
+  Health stayed at 100.
+

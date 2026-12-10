@@ -24,6 +24,7 @@ export class HUD {
       <div id="skulls" class="hud-el"></div>
       <div id="crosshair" class="hud-el"></div>
       <div id="hitmarker" class="hud-el"></div>
+      <div id="nearmiss" class="hud-el"><div class="nm-arrow"></div><div class="nm-text"></div></div>
       <div id="topbar" class="hud-el">
         <div class="score friend" id="score-f"></div>
         <div class="team friend" id="team-f"></div>
@@ -63,7 +64,7 @@ export class HUD {
       outside: $('outside'), center: $('center-msg'), killfeed: $('killfeed'), health: $('health'),
       hpnum: $('hpnum'), stance: $('stance'), bolt: $('bolt'), boltbar: $('boltbar').firstElementChild,
       glint: $('glint'), glinttext: $('glinttext'), breath: $('breath'), breathbar: $('breathbar'), fps: $('fps'), debug: $('debug'),
-      markers: $('markers'), bdc: $('bdc'), scopeinfo: $('scopeinfo'), zoom: $('zoomtext'), range: $('rangetext'), hold: $('holdtext'),
+      nearMiss: $('nearmiss'), markers: $('markers'), bdc: $('bdc'), scopeinfo: $('scopeinfo'), zoom: $('zoomtext'), range: $('rangetext'), hold: $('holdtext'),
     };
     this._buildCompass();
     this._buildOverlays();
@@ -72,6 +73,8 @@ export class HUD {
     this.fpsAcc = 0; this.fpsFrames = 0; this.fpsShown = 0;
     this._v = new THREE.Vector3();
     this.centerTimer = 0;
+    this.nmT = 0; this.nmMetres = 0;
+    this.nmDir = new THREE.Vector2();
   }
 
   _buildCompass() {
@@ -408,6 +411,22 @@ export class HUD {
     this._hitT = setTimeout(() => h.classList.remove('on'), 60);
   }
 
+  // A bullet cracked past (or landed) `metres` away without hitting you: every hit kills, so the
+  // flinch and the ringing ears are a miss. (dx, dz): world direction toward where it came from;
+  // the arrow on a ring round the crosshair keeps pointing there as you turn.
+  nearMiss(dx, dz, metres) {
+    if (!CONFIG.hud.nearMiss) return;
+    const l = Math.hypot(dx, dz);
+    if (l < 1e-6) return;
+    // one bullet can crack past and then land close: keep the closer of the two
+    if (this.nmT > 1.5 && metres > this.nmMetres) return;
+    this.nmMetres = metres;
+    this.nmDir.set(dx / l, dz / l);
+    const m = metres < 1 ? metres.toFixed(1) : Math.round(metres);
+    this.el.nearMiss.lastElementChild.textContent = `NEAR MISS · ${m} m`;
+    this.nmT = 1.8;
+  }
+
   killFeed(text, cls) {
     if (!CONFIG.hud.killFeed) return;
     const d = document.createElement('div');
@@ -524,6 +543,15 @@ export class HUD {
     }
     this.updateScope(s);
     this.el.aimed.classList.toggle('on', !!s.aimedAt && CONFIG.hud.aimedAtWarning);
+    // near miss: fades over its last half second; the arrow turns with the view (yaw 0 looks -Z)
+    if (this.nmT > 0 && !s.alive) this.nmT = 0;
+    this.nmT = Math.max(0, this.nmT - dt);
+    this.el.nearMiss.style.opacity = Math.min(1, this.nmT / 0.5).toFixed(2);
+    if (this.nmT > 0) {
+      const sy = Math.sin(s.yaw), cy = Math.cos(s.yaw), d = this.nmDir;
+      const right = d.x * cy - d.y * sy, ahead = -d.x * sy - d.y * cy;
+      this.el.nearMiss.firstElementChild.style.transform = `rotate(${Math.atan2(right, ahead).toFixed(3)}rad) translateY(-86px)`;
+    }
     this.el.outside.style.display = s.outside ? 'block' : 'none';
     if (s.outside) this.el.outside.textContent = `OUTSIDE ZONE  −${s.outsideDps} HP/s`;
     // compass: north = +Z (toward the ALPHA ridge), east = -X. yaw 0 looks -Z = south.

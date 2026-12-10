@@ -11,6 +11,7 @@ import { RIFLE_SCOPE_Y, RIFLE_BORE_Y, BOLT_AT } from './sculptedsniper.js';
 import { sniperPieces, sniperBodyMaterial, ghillieCardMaterial } from './sniperparts.js';
 
 const _up = new THREE.Vector3(), _g = new THREE.Vector3(), _xAxis = new THREE.Vector3(1, 0, 0);
+const _sprintEuler = new THREE.Euler(), _grip = new THREE.Vector3();
 
 function meshAt(geo, mat, x, y, z) {
   const m = new THREE.Mesh(geo, mat);
@@ -327,8 +328,19 @@ export class Viewmodel {
     this.ejected = true;
     this.vmCamera = vmCamera;
 
-    this.hip = new THREE.Vector3(0.17, -0.185, -0.43);
+    // where the rifle's origin sits in camera space. At the hip the stock is in the shoulder,
+    // below and right of the eye (the rifle reaches 0.4 m behind its origin), so you look down on
+    // the top of the rifle, pointing straight ahead; muzzle a touch up and the top a touch toward
+    // the eye. The grip hand is below the frame, as it would be; the left hand and sleeve show
+    this.hip = new THREE.Vector3(0.155, -0.21, -0.46);
+    this.hipRot = { pitch: 0.04, yaw: 0, roll: 0.05 };
     this.ads = new THREE.Vector3(0, -0.088, -0.13);
+    // sprint carry: the rifle lowered, muzzle a little down and in, turning about the right hand
+    // so the grip and both arms stay on screen (5.3.0 tipped it 0.5 rad down and to the side
+    // about its middle, which threw the grip, the arms and the stock out of the frame)
+    this.sprint = { pos: new THREE.Vector3(-0.01, -0.03, 0.02), pitch: -0.15, yaw: 0.08, roll: 0.06 };
+    this.grip = new THREE.Vector3(0, -0.1, 0.07); // the right hand, in rifle space
+    this.sprintBlend = 0;
     this.kick = 0;
     this.flashT = 0;
     this.shotTime = -10;
@@ -453,9 +465,13 @@ export class Viewmodel {
     pos.x += this.swayX * (1 - ads * 0.7) + bobX;
     pos.y += this.swayY * (1 - ads * 0.7) + bob - (player.stance === 'prone' ? 0.01 : 0);
     pos.z += k * 0.07;
-    // sprint pose: rifle angled down
+    // sprint pose: rifle angled down and across, swinging about the right hand
     const sprint = player.speed > CONFIG.player.walkSpeed + 0.5 && scopeT < 0.1 ? 1 : 0;
-    this.sprintBlend = THREE.MathUtils.lerp(this.sprintBlend || 0, sprint, 1 - Math.exp(-dt * 8));
+    const sb = this.sprintBlend = THREE.MathUtils.lerp(this.sprintBlend, sprint, 1 - Math.exp(-dt * 8));
+    const S = this.sprint;
+    _sprintEuler.set(S.pitch * sb, S.yaw * sb, S.roll * sb);
+    pos.addScaledVector(S.pos, sb);
+    pos.add(this.grip).sub(_grip.copy(this.grip).applyEuler(_sprintEuler)); // keep the grip hand where it was
     this.rifle.position.copy(pos);
     // bolt cycle
     const ts = time - this.shotTime;
@@ -466,7 +482,8 @@ export class Viewmodel {
     this.bolt.position.z = 0.015 + back * 0.085;
     this._updateBrass(dt, ts, player, dyaw, dpitch);
     const cycling = ts < 1.05 ? Math.sin(Math.min(1, ts / 1.05) * Math.PI) : 0;
-    this.rifle.rotation.set(k * 0.12 - this.sprintBlend * 0.5 + cycling * 0.05, -0.03 * (1 - ads) + this.sprintBlend * 0.5, 0.02 * (1 - ads) - cycling * 0.18);
+    const H = this.hipRot, hip = 1 - ads;
+    this.rifle.rotation.set(k * 0.12 + H.pitch * hip + _sprintEuler.x + cycling * 0.05, H.yaw * hip + _sprintEuler.y, H.roll * hip - cycling * 0.18 + _sprintEuler.z);
     // own muzzle flash
     if (this.flashT > 0) {
       this.flashT -= dt;
